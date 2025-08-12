@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EventBoooking Portal</title>
+  <style>
+    body {
+      font-family: Arial;
+      margin: 20px;
+      background: linear-gradient(to bottom, #90cfff, #8ebeff);
+    }
+    .card { background: #fff; padding: 20px; border-radius: 10px; max-width: 600px; margin: auto; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    .hidden { display: none; }
+    .event-card { background: #e9f7ef; padding: 10px; margin: 10px 0; border-radius: 8px; }
+    .flex { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+    #logoutBtn { float: right; margin-top: 10px; }
+    #searchInput { width: 100%; padding: 8px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; }
+    .map-container { margin-top: 10px; max-height: 300px; overflow: auto; border: 1px solid #ccc; border-radius: 5px; }
+  </style>
+</head>
+<body>
+
+<div id="authCard" class="card">
+  <h2>Login or Register</h2>
+  <input type="text" id="username" placeholder="Username" /><br><br>
+  <input type="password" id="password" placeholder="Password" /><br><br>
+  <button onclick="login()">Login</button>
+  <button onclick="register()">Register</button><br><br>
+  <div id="authMessage" style="color: red;"></div>
+</div>
+
+<div id="mainPortal" class="card hidden">
+  <h2>Welcome to EventBoooking</h2>
+  <button id="logoutBtn" onclick="logout()">Logout</button>
+  <br><br>
+  <input type="text" id="searchInput" placeholder="Search events..." onkeyup="filterEvents()" />
+  <div id="eventList">Loading events...</div>
+</div>
+
+<script>
+  let currentUser = null;
+  let currencyRates = {};
+  let allEvents = [];
+
+  function showMessage(msg, isError = true) {
+    const el = document.getElementById("authMessage");
+    el.innerText = msg;
+    el.style.color = isError ? "red" : "green";
+  }
+
+  function getValue(id) {
+    return document.getElementById(id).value.trim();
+  }
+
+  function login() {
+    const user = getValue("username");
+    const pass = getValue("password");
+    showMessage("");
+
+    if (!user || !pass) {
+      showMessage("Please enter both username and password.");
+      return;
+    }
+
+    fetch("webresources/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: user, password: pass })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === "success") {
+        currentUser = user;
+        switchToPortal();
+      } else {
+        showMessage(data.message || "Login failed.");
+      }
+    })
+    .catch(() => showMessage("Server error during login."));
+  }
+
+  function register() {
+    const user = getValue("username");
+    const pass = getValue("password");
+    showMessage("");
+
+    if (!user || !pass) {
+      showMessage("Please enter both username and password.");
+      return;
+    }
+
+    fetch("webresources/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: user, password: pass })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === "success") {
+        currentUser = user;
+        switchToPortal();
+      } else {
+        showMessage(data.message || "Registration failed.");
+      }
+    })
+    .catch(() => showMessage("Server error during registration."));
+  }
+
+  function logout() {
+    currentUser = null;
+    document.getElementById("mainPortal").classList.add("hidden");
+    document.getElementById("authCard").classList.remove("hidden");
+    document.getElementById("logoutBtn").classList.add("hidden");
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    showMessage("");
+  }
+
+  function switchToPortal() {
+    document.getElementById("authCard").classList.add("hidden");
+    document.getElementById("mainPortal").classList.remove("hidden");
+    document.getElementById("logoutBtn").classList.remove("hidden");
+    fetchCurrencyRates();
+  }
+
+  function fetchCurrencyRates() {
+    fetch("webresources/curCodes")
+      .then(res => res.json())
+      .then(data => {
+        const list = data.CurrConv;
+        currencyRates = {};
+        list.forEach(item => {
+          currencyRates[item.code] = item.rate;
+        });
+        loadEvents();
+      })
+      .catch(() => alert("❌ Failed to fetch currency rates."));
+  }
+
+  function loadEvents() {
+    const eventListDiv = document.getElementById("eventList");
+    eventListDiv.innerHTML = "Loading events...";
+
+    fetch("webresources/events")
+      .then(res => res.json())
+      .then(events => {
+        allEvents = events;
+        renderEvents(events);
+      })
+      .catch(() => {
+        eventListDiv.innerHTML = "Failed to load events.";
+      });
+  }
+
+  function renderEvents(events) {
+    const container = document.getElementById("eventList");
+    container.innerHTML = "";
+
+    if (!Array.isArray(events) || events.length === 0) {
+      container.innerHTML = "No events found.";
+      return;
+    }
+
+    events.forEach(event => {
+      const eventDiv = document.createElement("div");
+      eventDiv.classList.add("event-card");
+
+      const isSoldOut = event.availableTickets < 1;
+
+      eventDiv.innerHTML = `
+        <strong>${event.name}</strong><br>
+        Location: ${event.location}<br>
+        Price: £${event.price}<br>
+        Available Tickets: ${event.availableTickets}<br>
+        ${isSoldOut ? '<strong style="color:red;">Sold Out</strong><br>' : ''}<br>
+        <div id="weather-${event.id}">🌥️ Fetching weather...</div><br>
+        <div class="flex">
+          <label>Currency:</label>
+          <select id="currency-${event.id}">
+            ${Object.keys(currencyRates).map(c => `<option value="${c}">${c}</option>`).join("")}
+          </select>
+          <label>Qty:</label>
+          <input type="number" id="quantity-${event.id}" value="1" min="1" max="${event.availableTickets}" style="width:60px;" />
+          <button onclick="bookEvent('${event.id}', '${event.name}', ${event.price})" ${isSoldOut ? 'disabled' : ''}>Book</button>
+          ${currentUser === 'admin' ? `<button onclick="deleteEvent(${event.id})" style="background:#e74c3c;color:white;">🗑️ Delete</button>` : ''}
+          <button onclick="showMap('${event.id}', '${event.location}')">🧭 View Map</button>
+        </div>
+        <div id="map-${event.id}" class="map-container"></div>
+      `;
+      container.appendChild(eventDiv);
+
+      fetchWeather(event.id, event.location);
+    });
+  }
+
+  function fetchWeather(eventId, location) {
+    fetch(`webresources/weather/${encodeURIComponent(location)}`)
+      .then(res => res.json())
+      .then(data => {
+        const weatherDiv = document.getElementById(`weather-${eventId}`);
+        if (data && data.status === "success") {
+          weatherDiv.innerHTML = `🌤️ Weather: ${data.condition}, ${data.temp}°C`;
+        } else {
+          weatherDiv.innerHTML = "❌ Weather unavailable";
+        }
+      })
+      .catch(() => {
+        const weatherDiv = document.getElementById(`weather-${eventId}`);
+        weatherDiv.innerHTML = "❌ Error getting weather";
+      });
+  }
+
+  function showMap(eventId, location) {
+    const mapDiv = document.getElementById(`map-${eventId}`);
+    mapDiv.innerHTML = "🧭 Getting your location...";
+
+    if (!navigator.geolocation) {
+      mapDiv.innerHTML = "❌ Geolocation not supported by this browser.";
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const from = `${position.coords.latitude},${position.coords.longitude}`;
+        const mapUrl = `https://www.mapquestapi.com/staticmap/v5/map?key=6bLo2YTQe6EaZyF0TfhprrZjfIUkSXWR&start=${from}&end=${encodeURIComponent(location)}&size=600,300&routeColor=ff0000&zoom=10`;
+
+        mapDiv.innerHTML = `<img src="${mapUrl}" alt="Map" style="width:100%; border-radius:8px;" />`;
+      },
+      () => {
+        mapDiv.innerHTML = "❌ Location access denied.";
+      }
+    );
+  }
+
+  function filterEvents() {
+    const query = getValue("searchInput").toLowerCase();
+    const filtered = allEvents.filter(e =>
+      e.name.toLowerCase().includes(query) || e.location.toLowerCase().includes(query)
+    );
+    renderEvents(filtered);
+  }
+
+  function bookEvent(eventId, eventName, priceInPound) {
+    const currency = document.getElementById(`currency-${eventId}`).value;
+    const quantity = parseInt(document.getElementById(`quantity-${eventId}`).value);
+
+    if (!currency || isNaN(quantity) || quantity < 1) {
+      alert("❌ Invalid currency or quantity.");
+      return;
+    }
+
+    fetch(`webresources/exRate?from=GBP&to=${currency}`)
+      .then(res => res.text())
+      .then(rateStr => {
+        const conversionRate = parseFloat(rateStr);
+        if (isNaN(conversionRate) || conversionRate <= 0) {
+          alert("❌ Could not retrieve valid exchange rate.");
+          return;
+        }
+
+        const convertedPrice = (priceInPound * conversionRate * quantity).toFixed(2);
+
+        fetch("webresources/events/book", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: parseInt(eventId),
+            ticketsToBook: quantity,
+            currency: currency,
+            totalAmount: convertedPrice
+          })
+        })
+        .then(res => res.json())
+        .then(result => {
+          if (result.status === "success") {
+            alert(`✅ Booking confirmed!\n${eventName}\n${quantity} ticket(s) in ${currency} for ${convertedPrice} ${currency}.`);
+            loadEvents();
+          } else {
+            alert(`❌ Booking failed: ${result.message}`);
+          }
+        })
+        .catch(() => alert("❌ Server error during booking."));
+      })
+      .catch(() => alert("❌ Failed to fetch currency conversion rate."));
+  }
+
+  function deleteEvent(eventId) {
+    if (!confirm("Are you sure you want to delete this event?")) return;
+
+    fetch(`webresources/events/delete/${eventId}`, {
+      method: "DELETE",
+      headers: { "username": currentUser }
+    })
+    .then(res => res.json())
+    .then(result => {
+      if (result.status === "success") {
+        alert("✅ Event deleted.");
+        loadEvents();
+      } else {
+        alert("❌ " + result.message);
+      }
+    })
+    .catch(() => alert("❌ Server error during deletion."));
+  }
+</script>
+
+</body>
+</html>

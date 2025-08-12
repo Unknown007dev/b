@@ -1,0 +1,108 @@
+[
+  {
+    "id": 1,
+    "name": "London Tech Conference",
+    "location": "London, UK",
+    "price": 120.0,
+    "description": "Annual event for developers, startups, and investors."
+  },
+  {
+    "id": 2,
+    "name": "Art & Design Fair",
+    "location": "Paris, France",
+    "price": 45.0,
+    "description": "Showcasing modern and classic art from around the world."
+  },
+  {
+      
+    "id": 3,
+    "name": "Dubai Business Summit",
+    "location": "Dubai, UAE",
+    "price": 150.0,
+    "description": "High-profile networking and innovation summit."
+  },
+  {
+    "id": 4,
+    "name": "Tokyo Anime Expo",
+    "location": "Tokyo, Japan",
+    "price": 60.0,
+    "description": "Popular event for anime and cosplay lovers."
+  },
+  {
+    "id": 5,
+    "name": "New York Startup Meetup",
+    "location": "New York, USA",
+    "price": 70.0,
+    "description": "A vibrant meet-and-greet for tech entrepreneurs."
+  },
+  {
+    "id": 6,
+    "name": "Sydney Food Festival",
+    "location": "Sydney, Australia",
+    "price": 35.0,
+    "description": "Tasting local and international cuisines."
+  },
+  {
+    "id": 7,
+    "name": "Berlin Music Jam",
+    "location": "Berlin, Germany",
+    "price": 40.0,
+    "description": "Indie and electronic music festival in Berlin parks."
+  },
+  {
+    "id": 8,
+    "name": "Toronto Film Showcase",
+    "location": "Toronto, Canada",
+    "price": 50.0,
+    "description": "Premier of indie and short films by rising filmmakers."
+  },
+  {
+    "id": 9,
+    "name": "Singapore Fintech Expo",
+    "location": "Singapore",
+    "price": 110.0,
+    "description": "Talks and workshops on blockchain and fintech."
+  },
+  {
+    "id": 10,
+    "name": "Barcelona Coding Bootcamp",
+    "location": "Barcelona, Spain",
+    "price": 80.0,
+    "description": "One-week immersive coding sessions and hackathons."
+  },
+  {
+    "id": 11,
+    "name": "Cape Town Adventure Race",
+    "location": "Cape Town, South Africa",
+    "price": 55.0,
+    "description": "Thrilling obstacle course and nature challenge."
+  },
+  {
+    "id": 12,
+    "name": "Rome History Walk",
+    "location": "Rome, Italy",
+    "price": 30.0,
+    "description": "Guided tours exploring ancient Roman landmarks."
+  },
+  {
+    "id": 13,
+    "name": "Bangkok Digital Marketing Day",
+    "location": "Bangkok, Thailand",
+    "price": 65.0,
+    "description": "One-day event for digital marketers in Asia."
+  },
+  {
+    "id": 14,
+    "name": "Zurich Sustainability Summit",
+    "location": "Zurich, Switzerland",
+    "price": 95.0,
+    "description": "Discussions and workshops on climate action and tech."
+  },
+  {
+    "id": 15,
+    "name": "Reykjavik Northern Lights Tour",
+    "location": "Reykjavik, Iceland",
+    "price": 85.0,
+    "description": "Night event with sightseeing under the aurora borealis."
+  }
+]

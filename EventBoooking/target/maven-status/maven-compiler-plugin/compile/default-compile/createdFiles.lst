@@ -1,0 +1,16 @@
+com\eventboooking\eventboooking\resources\JakartaEE8Resource.class
+myRS\HigherRates$ExRate.class
+myRS\RegisterRS.class
+myRS\CurConvRS$ExRate.class
+myRS\JakartaRestConfiguration.class
+myRS\ApplicationConfig.class
+myRS\CurConvRS.class
+myRS\RateRS$ExRate.class
+myRS\WeatherRS.class
+myRS\DirectionsRS.class
+myRS\RateRS.class
+myRS\EventsRS.class
+myRS\HigherRates.class
+myRS\BookRS.class
+myRS\EventBookingRequest.class
+myRS\LoginRS.class
